@@ -484,7 +484,7 @@ public struct BakeTimelineView: View {
                                     .padding(.vertical, 6)
                                 }
                             } header: {
-                                Text(store.liveActivitiesEnabled ? "Current Step · Synced to Dynamic Island" : "Current Step")
+                                Text(store.liveActivitiesEnabled ? "Current Step · Live on Lock Screen" : "Current Step")
                             } footer: {
                                 if current.durationMinutes > 480 {
                                     Text("iOS limits Live Activities to ~8 hours. Local notifications will still wake you when \(current.title) finishes.")
