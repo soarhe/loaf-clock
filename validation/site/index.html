@@ -148,14 +148,17 @@
           <span class="badge">iPhone Beta · 100% Offline · Zero Fake AI</span>
           <h1>The sourdough timer built for flour-covered hands.</h1>
           <p class="lead">
-            Pick when you want fresh bread and your kitchen temperature. Running 25 minutes late on a stretch &amp; fold? Tap <strong>+15m Later</strong> once — your entire schedule, oven-ready alert, and Dynamic Island countdown shift together.
+            Pick when you want fresh bread and your kitchen temperature. Running 25 minutes late on a stretch &amp; fold? Tap <strong>+15m Later</strong> once — your entire schedule, oven-ready alert, and Lock Screen &amp; Dynamic Island countdown shift together.
           </p>
 
           <div class="waitlist-box" id="waitlist">
-            <!-- To collect emails with $0 backend: create a free form at formspree.io and replace action="#" with your endpoint -->
-            <form class="waitlist-form" id="betaForm" action="" method="POST">
+            <form class="waitlist-form" id="betaForm" action="https://api.web3forms.com/submit" method="POST">
+              <input type="hidden" name="access_key" value="0419c47a-e9bf-4a1c-8b9e-433d25a75451" />
+              <input type="hidden" name="subject" value="New LoafClock Beta Waitlist Signup" />
+              <input type="hidden" name="from_name" value="LoafClock Landing Page" />
+              <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" />
               <input type="email" id="emailInput" name="email" required placeholder="your@email.com (for TestFlight invite)" aria-label="Email address" />
-              <button type="submit">Request Beta Access</button>
+              <button type="submit" id="submitBtn">Request Beta Access</button>
             </form>
             <p class="form-note">
               Looking for 20 home bakers for free TestFlight beta (early testers get Lifetime Pro free). No spam, ever.
@@ -269,32 +272,44 @@
     const form = document.getElementById("betaForm");
     const statusEl = document.getElementById("formStatus");
     const emailInput = document.getElementById("emailInput");
+    const submitBtn = document.getElementById("submitBtn");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = emailInput.value.trim();
       if (!email) return;
 
-      const endpoint = form.getAttribute("action");
-      if (endpoint && endpoint.startsWith("https://")) {
-        try {
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Accept": "application/json", "Content-Type": "application/json" },
-            body: JSON.stringify({ email, source: "loafclock-landing" })
-          });
-          if (res.ok) {
-            statusEl.style.display = "block";
-            statusEl.textContent = "You're on the beta list! We'll send your TestFlight invite soon.";
-            form.reset();
-            return;
-          }
-        } catch (_) {}
-      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+      statusEl.style.display = "none";
 
-      // Fallback when no Formspree endpoint is configured yet
-      statusEl.style.display = "block";
-      statusEl.textContent = `Thanks! Beta signup noted for ${email}. (Tip: connect a free Formspree URL in index.html before sharing publicly.)`;
+      try {
+        const payload = Object.fromEntries(new FormData(form));
+        payload.source = "loafclock-landing";
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Accept": "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          statusEl.style.color = "#1E7A3E";
+          statusEl.style.display = "block";
+          statusEl.textContent = "You're on the beta list! We'll send your TestFlight invite soon.";
+          form.reset();
+        } else {
+          statusEl.style.color = "#B42318";
+          statusEl.style.display = "block";
+          statusEl.textContent = data.message || "Could not submit right now. Please try again.";
+        }
+      } catch (_) {
+        statusEl.style.color = "#B42318";
+        statusEl.style.display = "block";
+        statusEl.textContent = "Network error. Please check your connection and try again.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Request Beta Access";
+      }
     });
   </script>
 </body>
