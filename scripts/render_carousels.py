@@ -2,12 +2,14 @@
 """Render 5 sets x 3 slides (1080x1920) TikTok/Reels/Reddit zero-cost validation carousels + landing page preview."""
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "validation" / "site" / "assets"
 OUT = ROOT / "validation" / "carousels"
+OUT_IG = ROOT / "validation" / "carousels_ig_4x5"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 CAROUSELS = [
@@ -184,38 +186,45 @@ CAROUSELS = [
 ]
 
 
-def slide_html(slide):
+def slide_html(slide, height=1920):
     t = slide["type"]
+    compact = height <= 1400
     icon_uri = (ASSETS / "icon.png").as_uri()
     if t == "hook":
+        pad = "84px 86px 92px" if compact else "130px 92px 140px"
+        q_size = "64px" if compact else "76px"
+        q_mb = "36px" if compact else "54px"
+        sub_size = "35px" if compact else "40px"
+        k_mb = "28px" if compact else "44px"
+        pill_pad = "22px 42px" if compact else "26px 46px"
         return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=1080, initial-scale=1.0">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    width: 1080px; height: 1920px; overflow: hidden;
+    width: 1080px; height: {height}px; overflow: hidden;
     background: {slide['bg']}; color: {slide['fg']};
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 130px 92px 140px;
+    padding: {pad};
   }}
   .top {{ display: flex; align-items: center; gap: 22px; }}
-  .top img {{ width: 72px; height: 72px; border-radius: 18px; }}
-  .brand {{ font-size: 34px; font-weight: 700; letter-spacing: -0.01em; color: #F2DFC8; }}
+  .top img {{ width: 68px; height: 68px; border-radius: 17px; }}
+  .brand {{ font-size: 32px; font-weight: 700; letter-spacing: -0.01em; color: #F2DFC8; }}
   .kicker {{
-    font-size: 28px; font-weight: 800; letter-spacing: 0.12em;
-    color: #EE8A45; margin-bottom: 44px;
+    font-size: 26px; font-weight: 800; letter-spacing: 0.12em;
+    color: #EE8A45; margin-bottom: {k_mb};
   }}
   .quote {{
-    font-size: 76px; font-weight: 800; line-height: 1.16; letter-spacing: -0.025em;
-    margin-bottom: 54px;
+    font-size: {q_size}; font-weight: 800; line-height: 1.16; letter-spacing: -0.025em;
+    margin-bottom: {q_mb};
   }}
   .sub {{
-    font-size: 40px; line-height: 1.45; color: #D4C5B9; font-weight: 500;
+    font-size: {sub_size}; line-height: 1.42; color: #D4C5B9; font-weight: 500;
   }}
   .pill {{
     align-self: flex-start; background: #D96B27; color: #FFF;
-    font-size: 34px; font-weight: 700; padding: 26px 46px; border-radius: 999px;
+    font-size: 32px; font-weight: 700; padding: {pill_pad}; border-radius: 999px;
   }}
 </style></head><body>
   <div class="top"><img src="{icon_uri}" /><span class="brand">LoafClock · iOS</span></div>
@@ -229,32 +238,38 @@ def slide_html(slide):
 
     img_uri = (ASSETS / slide["img"]).as_uri()
     if t == "phone":
+        pad = "62px 76px 60px" if compact else "110px 80px 100px"
+        h1_size = "48px" if compact else "62px"
+        frame_w = "378px" if compact else "555px"
+        frame_rad = "46px" if compact else "68px"
+        frame_bw = "10px" if compact else "14px"
+        cap_size = "30px" if compact else "34px"
         return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=1080, initial-scale=1.0">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    width: 1080px; height: 1920px; overflow: hidden;
+    width: 1080px; height: {height}px; overflow: hidden;
     background: #FBF8F3; color: #221710;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    padding: 110px 80px 100px; text-align: center;
+    padding: {pad}; text-align: center;
   }}
   .kicker {{
-    font-size: 26px; font-weight: 800; letter-spacing: 0.12em; color: #D96B27; margin-bottom: 22px;
+    font-size: 24px; font-weight: 800; letter-spacing: 0.12em; color: #D96B27; margin-bottom: 14px;
   }}
   h1 {{
-    font-size: 62px; font-weight: 800; line-height: 1.14; letter-spacing: -0.025em;
+    font-size: {h1_size}; font-weight: 800; line-height: 1.14; letter-spacing: -0.025em;
     max-width: 920px;
   }}
   .frame {{
-    width: 555px; border-radius: 68px; overflow: hidden;
-    border: 14px solid #1C1613; background: #000;
-    box-shadow: 0 34px 72px rgba(34,23,16,0.22);
+    width: {frame_w}; border-radius: {frame_rad}; overflow: hidden;
+    border: {frame_bw} solid #1C1613; background: #000;
+    box-shadow: 0 28px 60px rgba(34,23,16,0.20);
   }}
   .frame img {{ width: 100%; display: block; }}
   .cap {{
-    font-size: 34px; color: #6B5C52; font-weight: 600; max-width: 860px; line-height: 1.38;
+    font-size: {cap_size}; color: #6B5C52; font-weight: 600; max-width: 880px; line-height: 1.35;
   }}
 </style></head><body>
   <div>
@@ -266,46 +281,57 @@ def slide_html(slide):
 </body></html>"""
 
     bullets_html = "".join(f"<li>{b}</li>" for b in slide["bullets"])
+    pad = "64px 80px 66px" if compact else "100px 84px 110px"
+    h1_size = "48px" if compact else "60px"
+    h1_mb = "16px" if compact else "36px"
+    frame_w = "318px" if compact else "390px"
+    frame_rad = "42px" if compact else "52px"
+    frame_bw = "9px" if compact else "11px"
+    li_size = "31px" if compact else "34px"
+    li_gap = "24px" if compact else "30px"
+    cta_pad = "28px 36px" if compact else "40px 44px"
+    cta_text = "32px" if compact else "36px"
+    cta_img = "72px" if compact else "84px"
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=1080, initial-scale=1.0">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    width: 1080px; height: 1920px; overflow: hidden;
+    width: 1080px; height: {height}px; overflow: hidden;
     background: #FBF8F3; color: #221710;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 100px 84px 110px;
+    padding: {pad};
   }}
   .kicker {{
-    font-size: 26px; font-weight: 800; letter-spacing: 0.12em; color: #D96B27; margin-bottom: 18px;
+    font-size: 24px; font-weight: 800; letter-spacing: 0.12em; color: #D96B27; margin-bottom: 14px;
   }}
   h1 {{
-    font-size: 60px; font-weight: 800; line-height: 1.14; letter-spacing: -0.025em; margin-bottom: 36px;
+    font-size: {h1_size}; font-weight: 800; line-height: 1.14; letter-spacing: -0.025em; margin-bottom: {h1_mb};
   }}
   .mid {{
-    display: flex; align-items: center; gap: 48px;
+    display: flex; align-items: center; gap: 44px;
   }}
   .frame {{
-    width: 390px; flex-shrink: 0; border-radius: 52px; overflow: hidden;
-    border: 11px solid #1C1613; background: #000;
-    box-shadow: 0 26px 56px rgba(34,23,16,0.20);
+    width: {frame_w}; flex-shrink: 0; border-radius: {frame_rad}; overflow: hidden;
+    border: {frame_bw} solid #1C1613; background: #000;
+    box-shadow: 0 24px 52px rgba(34,23,16,0.20);
   }}
   .frame img {{ width: 100%; display: block; }}
-  ul {{ list-style: none; display: flex; flex-direction: column; gap: 30px; }}
+  ul {{ list-style: none; display: flex; flex-direction: column; gap: {li_gap}; }}
   li {{
-    font-size: 34px; font-weight: 600; line-height: 1.32; color: #2F2119;
-    padding-left: 44px; position: relative;
+    font-size: {li_size}; font-weight: 600; line-height: 1.32; color: #2F2119;
+    padding-left: 40px; position: relative;
   }}
   li::before {{
     content: "✓"; position: absolute; left: 0; top: 0; color: #D96B27; font-weight: 900;
   }}
   .cta {{
-    background: #221710; color: #FBF8F3; border-radius: 32px;
-    padding: 40px 44px; display: flex; align-items: center; gap: 26px;
+    background: #221710; color: #FBF8F3; border-radius: 28px;
+    padding: {cta_pad}; display: flex; align-items: center; gap: 24px;
   }}
-  .cta img {{ width: 84px; height: 84px; border-radius: 20px; flex-shrink: 0; }}
-  .cta-text {{ font-size: 36px; font-weight: 700; line-height: 1.28; }}
+  .cta img {{ width: {cta_img}; height: {cta_img}; border-radius: 18px; flex-shrink: 0; }}
+  .cta-text {{ font-size: {cta_text}; font-weight: 700; line-height: 1.28; }}
 </style></head><body>
   <div>
     <div class="kicker">{slide['kicker']}</div>
@@ -336,24 +362,31 @@ def render_html(html_path: Path, png_path: Path, width: int, height: int):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def render_pack(out_dir: Path, height: int, tmp_dir: Path):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for c in CAROUSELS:
+        set_dir = out_dir / c["id"]
+        set_dir.mkdir(parents=True, exist_ok=True)
+        for idx, slide in enumerate(c["slides"], start=1):
+            html_file = tmp_dir / f"{c['id']}_{height}_{idx}.html"
+            html_file.write_text(slide_html(slide, height=height), encoding="utf-8")
+            png_file = set_dir / f"slide_{idx}.png"
+            render_html(html_file, png_file, 1080, height)
+            print(f"Rendered {png_file.relative_to(ROOT)}")
+
+
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
+    ig_only = "--ig-only" in sys.argv
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        for c in CAROUSELS:
-            set_dir = OUT / c["id"]
-            set_dir.mkdir(parents=True, exist_ok=True)
-            for idx, slide in enumerate(c["slides"], start=1):
-                html_file = tmp_dir / f"{c['id']}_{idx}.html"
-                html_file.write_text(slide_html(slide), encoding="utf-8")
-                png_file = set_dir / f"slide_{idx}.png"
-                render_html(html_file, png_file, 1080, 1920)
-                print(f"Rendered {png_file.relative_to(ROOT)}")
+        if not ig_only:
+            render_pack(OUT, 1920, tmp_dir)
+        render_pack(OUT_IG, 1350, tmp_dir)
 
-    # Also render a visual QA screenshot of validation/site/index.html
-    site_preview = ROOT / "validation" / "site_preview_desktop.png"
-    render_html(ROOT / "validation" / "site" / "index.html", site_preview, 1280, 1800)
-    print(f"Rendered {site_preview.relative_to(ROOT)}")
+    if not ig_only:
+        site_preview = ROOT / "validation" / "site_preview_desktop.png"
+        render_html(ROOT / "validation" / "site" / "index.html", site_preview, 1280, 1800)
+        print(f"Rendered {site_preview.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
