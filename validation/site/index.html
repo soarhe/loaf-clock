@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoafClock — Dynamic Sourdough Timer & Starter Coach for iPhone</title>
+  <meta name="description" content="Missed a stretch & fold? Tap +15m with floury hands and your entire sourdough timeline & Dynamic Island countdown shifts together. 100% offline. Grams, cups & Gluten-Free." />
+  <style>
+    :root {
+      --bg: #FBF8F3;
+      --surface: #FFFFFF;
+      --ink: #221710;
+      --muted: #6B5C52;
+      --accent: #D96B27;
+      --accent-soft: #FDF0E6;
+      --border: #EAE0D5;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 0; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 19px; color: var(--ink); }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 2px 8px rgba(34,23,16,0.12); }
+    .nav-links { display: flex; gap: 20px; font-size: 14px; font-weight: 500; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a.cta-mini { color: var(--accent); font-weight: 600; }
+
+    .hero {
+      padding: 56px 0 44px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 44px; align-items: center;
+    }
+    .badge {
+      display: inline-block; background: var(--accent-soft); color: var(--accent);
+      font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(32px, 4.6vw, 48px); line-height: 1.12; letter-spacing: -0.025em;
+      font-weight: 800; margin-bottom: 18px;
+    }
+    .lead { font-size: 18px; color: var(--muted); margin-bottom: 28px; max-width: 520px; }
+
+    .waitlist-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: 0 8px 28px rgba(34,23,16,0.05);
+    }
+    .waitlist-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .waitlist-form input[type="email"] {
+      flex: 1 1 220px; padding: 14px 16px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 16px; outline: none; background: #FFFDFA; color: var(--ink);
+    }
+    .waitlist-form input[type="email"]:focus { border-color: var(--accent); }
+    .waitlist-form button {
+      padding: 14px 22px; background: var(--accent); color: #fff; border: none;
+      border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .waitlist-form button:hover { opacity: 0.92; }
+    .form-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+    .form-status { margin-top: 10px; font-size: 14px; font-weight: 600; color: #1E7A3E; display: none; }
+
+    .phone-stack { display: flex; justify-content: center; gap: 16px; align-items: flex-start; }
+    .phone-frame {
+      width: 220px; border-radius: 34px; overflow: hidden;
+      border: 6px solid #1C1613; background: #000;
+      box-shadow: 0 22px 48px rgba(34,23,16,0.18);
+    }
+    .phone-frame.secondary { width: 192px; margin-top: 38px; opacity: 0.96; }
+    .phone-frame img { display: block; width: 100%; height: auto; }
+
+    section.features { padding: 48px 0; }
+    .section-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .section-sub { color: var(--muted); font-size: 16px; margin-bottom: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+    }
+    .card h3 { font-size: 18px; margin-bottom: 8px; }
+    .card p { font-size: 14.5px; color: var(--muted); }
+    .card .tag { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; display: block; }
+
+    section.compare { padding: 36px 0 48px; }
+    .compare-table {
+      width: 100%; border-collapse: collapse; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .compare-table th, .compare-table td {
+      padding: 15px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14.5px;
+    }
+    .compare-table th { background: #F5EFE7; font-weight: 700; }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .yes { color: #1E7A3E; font-weight: 700; }
+    .no { color: #9C4221; }
+
+    section.gallery { padding: 24px 0 56px; }
+    .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .shot-card { text-align: center; }
+    .shot-card img {
+      width: 100%; border-radius: 22px; border: 4px solid #1C1613;
+      box-shadow: 0 12px 26px rgba(34,23,16,0.12); display: block; margin-bottom: 10px;
+    }
+    .shot-card span { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 44px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      font-size: 13.5px; color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 34px 0; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .shots { grid-template-columns: repeat(2, 1fr); }
+      .phone-frame.secondary { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="assets/icon.png" alt="LoafClock App Icon" />
+        <span>LoafClock</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Honest Pricing</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="#waitlist" class="cta-mini">Join Beta</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <span class="badge">iPhone Beta · 100% Offline · Zero Fake AI</span>
+          <h1>The sourdough timer built for flour-covered hands.</h1>
+          <p class="lead">
+            Pick when you want fresh bread and your kitchen temperature. Running 25 minutes late on a stretch &amp; fold? Tap <strong>+15m Later</strong> once — your entire schedule, oven-ready alert, and Dynamic Island countdown shift together.
+          </p>
+
+          <div class="waitlist-box" id="waitlist">
+            <!-- To collect emails with $0 backend: create a free form at formspree.io and replace action="#" with your endpoint -->
+            <form class="waitlist-form" id="betaForm" action="" method="POST">
+              <input type="email" id="emailInput" name="email" required placeholder="your@email.com (for TestFlight invite)" aria-label="Email address" />
+              <button type="submit">Request Beta Access</button>
+            </form>
+            <p class="form-note">
+              Looking for 20 home bakers for free TestFlight beta (early testers get Lifetime Pro free). No spam, ever.
+            </p>
+            <p class="form-status" id="formStatus"></p>
+          </div>
+        </div>
+
+        <div class="phone-stack">
+          <div class="phone-frame">
+            <img src="assets/02_timeline.png" alt="LoafClock Dynamic Timeline with +15m Later and Done Now buttons" />
+          </div>
+          <div class="phone-frame secondary">
+            <img src="assets/06_dynamic_island_home.png" alt="LoafClock Live Activity running on iPhone Dynamic Island" />
+          </div>
+        </div>
+      </section>
+
+      <section class="features" id="features">
+        <h2 class="section-title">Built directly from 1-star &amp; 3-star sourdough app frustrations</h2>
+        <p class="section-sub">No cloud accounts. No $40/year blurry-photo "AI scores". Just calm, reliable bake timing.</p>
+        <div class="grid-3">
+          <div class="card">
+            <span class="tag">Auto-Shift Timeline</span>
+            <h3>One tap fixes a late fold</h3>
+            <p>Missed a fold by 20 minutes? Tap <strong>+15m Later</strong> or <strong>Done Now</strong> — every remaining bulk, cold proof, preheat, and bake-ready notification recalculates automatically.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Metric + US + Gluten-Free</span>
+            <h3>Grams, cups &amp; GF included</h3>
+            <p>Toggle grams ↔ US cups and °F ↔ °C instantly. Built-in Gluten-Free mode uses a single gentle fold and dedicated GF starter guidance instead of tearing gluten-free dough.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Free Forever Starter Coach</span>
+            <h3>Real 14-day starter tracker</h3>
+            <p>Log daily rise height and compare jar photos side-by-side with honest troubleshoot cards (hooch, acetone smell, Day 4 false-rise slump). Zero fake AI percentages.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery">
+        <h2 class="section-title">Real iOS 26 screens</h2>
+        <p class="section-sub">Native SwiftUI, zero bloat, 100% on-device storage.</p>
+        <div class="shots">
+          <div class="shot-card">
+            <img src="assets/01_plan.png" alt="LoafClock Plan Screen" />
+            <span>Backward Room-Temp Planner</span>
+          </div>
+          <div class="shot-card">
+            <img src="assets/02_timeline.png" alt="LoafClock Timeline Screen" />
+            <span>Wet-Hand +15m / Done Now</span>
+          </div>
+          <div class="shot-card">
+            <img src="assets/03_starter.png" alt="LoafClock 14-Day Starter Coach" />
+            <span>14-Day Starter Coach (Free)</span>
+          </div>
+          <div class="shot-card">
+            <img src="assets/04_crumb_log.png" alt="LoafClock Crumb Log" />
+            <span>Crumb Log &amp; 1-Tap Replay</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="compare" id="pricing">
+        <h2 class="section-title">Simple, honest pricing</h2>
+        <p class="section-sub">Try 2 full dynamic bakes free. Keep the 14-day Starter Coach and JSON log export free forever.</p>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>What actually matters</th>
+              <th>LoafClock</th>
+              <th>Typical "$40/yr AI" Sourdough App</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Shift entire timeline when a fold runs late</td>
+              <td class="yes">1-tap +15m / Done Now + Dynamic Island</td>
+              <td class="no">Rigid timers or manual recalculation</td>
+            </tr>
+            <tr>
+              <td>Grams &amp; US Cups + Gluten-Free schedule</td>
+              <td class="yes">Built-in from Day 1</td>
+              <td class="no">Often missing grams or GF support</td>
+            </tr>
+            <tr>
+              <td>14-Day Starter Coach &amp; jar comparison</td>
+              <td class="yes">Free forever (no fake AI scores)</td>
+              <td class="no">Paywalled blurry photo "AI ratings"</td>
+            </tr>
+            <tr>
+              <td>Pricing &amp; data ownership</td>
+              <td class="yes">$19.99/yr (7-day trial) or $29.99 once · Free JSON export</td>
+              <td class="no">$6.99/wk or $39.99/yr subscription-only</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026 LoafClock · Independent iOS App · 100% On-Device</span>
+      <span>
+        <a href="privacy.html">Privacy Policy</a> ·
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use (Apple EULA)</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById("betaForm");
+    const statusEl = document.getElementById("formStatus");
+    const emailInput = document.getElementById("emailInput");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      if (!email) return;
+
+      const endpoint = form.getAttribute("action");
+      if (endpoint && endpoint.startsWith("https://")) {
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Accept": "application/json", "Content-Type": "application/json" },
+            body: JSON.stringify({ email, source: "loafclock-landing" })
+          });
+          if (res.ok) {
+            statusEl.style.display = "block";
+            statusEl.textContent = "You're on the beta list! We'll send your TestFlight invite soon.";
+            form.reset();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Fallback when no Formspree endpoint is configured yet
+      statusEl.style.display = "block";
+      statusEl.textContent = `Thanks! Beta signup noted for ${email}. (Tip: connect a free Formspree URL in index.html before sharing publicly.)`;
+    });
+  </script>
+</body>
+</html>

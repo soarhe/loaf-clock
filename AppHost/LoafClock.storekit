@@ -1,0 +1,72 @@
+{
+  "identifier" : "A1B2C3D4-E5F6-47A8-9B0C-1234567890AB",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "29.99",
+      "familyShareable" : false,
+      "internalID" : "LIFETIME01",
+      "localizations" : [
+        {
+          "description" : "Unlock unlimited dynamic sourdough timelines, crumb logs, and custom presets forever.",
+          "displayName" : "LoafClock Pro Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.loafclock.pro.lifetime",
+      "referenceName" : "LoafClock Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA"
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "SUBGROUP01",
+      "localizations" : [
+
+      ],
+      "name" : "LoafClock Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "19.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "ANNUAL01",
+          "introductoryOffer" : {
+            "internalID" : "TRIAL7D",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "Unlimited dynamic Lock Screen timelines and crumb replay logs. 7-day free trial.",
+              "displayName" : "LoafClock Pro Annual",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.loafclock.pro.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "LoafClock Pro Annual",
+          "subscriptionGroupID" : "SUBGROUP01",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
